@@ -29,7 +29,7 @@ public class ServicioCorreo {
         int minutos = RegistroCodigosVerificacion.getInstancia().getMinutosValidez();
         String remitente = config.getProperty("brevo.smtp.from", "cruzvasquezyhomar@gmail.com");
         String user = config.getProperty("brevo.smtp.user", "bb0ac3001@smtp-brevo.com");
-        String pass = config.getProperty("brevo.smtp.password", "xsmtpsib-ed621b3edc8e40444fdf52327e5e922d1ddb3526ac8f6989eac657e24ce89ce8-GHrfWyqVptubU0ci");
+        String pass = config.getProperty("brevo.smtp.password", System.getenv().getOrDefault("BREVO_SMTP_PASSWORD", ""));
         String host = config.getProperty("brevo.smtp.host", "smtp-relay.brevo.com");
 
         String html = """

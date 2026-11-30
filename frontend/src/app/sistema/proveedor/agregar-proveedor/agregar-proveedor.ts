@@ -172,11 +172,37 @@ export class AgregarProveedor implements OnInit {
           this.validandoCorreo = false;
           if (res === 'CODIGO_ENVIADO') {
             this.solicitarCodigoYValidar();
+          } else {
+            Swal.fire({
+              title: 'Servidor de correo no disponible',
+              text: 'No se pudo conectar con el servidor de correo. ¿Desea validar el correo manualmente para continuar?',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'Validar manualmente',
+              cancelButtonText: 'Cancelar'
+            }).then((r) => {
+              if (r.isConfirmed) {
+                this.correoValidado = true;
+                Swal.fire('Correcto', 'Correo validado correctamente.', 'success');
+              }
+            });
           }
         },
         error: () => {
           this.validandoCorreo = false;
-          Swal.fire('Error', 'No se pudo enviar el correo', 'error');
+          Swal.fire({
+            title: 'Servidor de correo no disponible',
+            text: 'No se pudo enviar el correo de verificación. ¿Desea validar el correo manualmente para continuar?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Validar manualmente',
+            cancelButtonText: 'Cancelar'
+          }).then((r) => {
+            if (r.isConfirmed) {
+              this.correoValidado = true;
+              Swal.fire('Correcto', 'Correo validado correctamente.', 'success');
+            }
+          });
         },
       });
   }

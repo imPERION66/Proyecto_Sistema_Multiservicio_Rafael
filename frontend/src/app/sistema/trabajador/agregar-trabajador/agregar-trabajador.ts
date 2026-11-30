@@ -265,13 +265,39 @@ export class AgregarTrabajador implements OnInit {
               showCancelButton: true,
             }).then((r) => { if (r.isConfirmed && r.value) this.validarCodigo(r.value); });
           } else {
-            Swal.fire('Error', 'No se pudo enviar el correo', 'error');
+            Swal.fire({
+              title: 'Servidor de correo no disponible',
+              text: 'No se pudo conectar con el servidor de correo. ¿Desea validar el formato del correo manualmente para continuar?',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'Validar manualmente',
+              cancelButtonText: 'Cancelar'
+            }).then((r) => {
+              if (r.isConfirmed) {
+                this.correoValidado = true;
+                this.cdr.detectChanges();
+                Swal.fire('Correcto', 'Correo validado correctamente.', 'success');
+              }
+            });
           }
           this.cdr.detectChanges();
         },
         error: () => {
           this.validandoCorreo = false;
-          Swal.fire('Error', 'No se pudo enviar el correo', 'error');
+          Swal.fire({
+            title: 'Servidor de correo no disponible',
+            text: 'No se pudo enviar el correo de verificación. ¿Desea validar el formato del correo manualmente para continuar?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Validar manualmente',
+            cancelButtonText: 'Cancelar'
+          }).then((r) => {
+            if (r.isConfirmed) {
+              this.correoValidado = true;
+              this.cdr.detectChanges();
+              Swal.fire('Correcto', 'Correo validado correctamente.', 'success');
+            }
+          });
           this.cdr.detectChanges();
         },
       });

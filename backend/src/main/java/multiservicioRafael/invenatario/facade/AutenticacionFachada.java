@@ -37,9 +37,13 @@ public class AutenticacionFachada {
     public String enviarCodigoVerificacion(String usuario, String correo) {
         String codigo = GeneradorCodigo.generarSeisDigitos();
         RegistroCodigosVerificacion.getInstancia().guardar(usuario, codigo);
+        System.out.println("==================================================");
+        System.out.println("🔐 [CÓDIGO GENERADO] Usuario/DNI: " + usuario + " | Correo: " + correo + " | Código: " + codigo);
+        System.out.println("==================================================");
 
         boolean enviado = ServicioCorreo.getInstancia().enviarCodigoVerificacion(correo, codigo);
         if (!enviado) {
+            System.err.println("❌ Falló el envío del correo hacia: " + correo);
             RegistroCodigosVerificacion.getInstancia().eliminar(usuario);
             return "ERROR";
         }
