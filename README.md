@@ -14,7 +14,7 @@
 ## 🌐 Enlaces del Proyecto en Producción
 
 * 🚀 **Aplicación Web en Vivo (Frontend Vercel):** [sistema-multiservicios-rafael.vercel.app](https://sistema-multiservicios-rafael.vercel.app)
-* 📦 **Repositorio Oficial Monorepo:** [github.com/imPERION66/Proyecto_Sistema_Multiservicio_Rafael](https://github.com/imPERION66/Proyecto_Sistema_Multiservicio_Rafael.git)
+* 📦 **Repositorio Oficial Monorepo:** [github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael](https://github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael.git)
 * 🏛️ **Documento de Arquitectura de Software:** [Ver ARCHITECTURE.md](ARCHITECTURE.md)
 * 📖 **Manual Técnico y Catálogo de APIs:** [Ver DOCUMENTACION_TECNICA.md](DOCUMENTACION_TECNICA.md)
 
@@ -104,7 +104,7 @@ Proyecto_Sistema_Multiservicio_Rafael/
 ### 2. Clonación del Repositorio
 Clonar el proyecto unificado en una sola instrucción:
 ```bash
-git clone https://github.com/imPERION66/Proyecto_Sistema_Multiservicio_Rafael.git
+git clone https://github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael.git
 cd Proyecto_Sistema_Multiservicio_Rafael
 ```
 
@@ -157,11 +157,9 @@ cd Proyecto_Sistema_Multiservicio_Rafael
 
 ---
 
-## 👥 Equipo de Desarrollo y Créditos
+## 👤 Autor y Desarrollador
 
-* **Yhomar Cruz** - *Fullstack Developer & System Architecture* - [imPERION66](https://github.com/imPERION66)
-* **José Rodríguez** - *Fullstack Developer* - [jose-rodriguez-p](https://github.com/jose-rodriguez-p)
-* **Robert Zegarra** - *Backend & Database Developer* - [ZegarraRobert](https://github.com/ZegarraRobert)
+* **Yhomar Cruz** - *Fullstack Developer & System Architecture* - [impPERION66](https://github.com/impPERION66)
 
 ---
 *Proyecto adaptado y presentado para el curso de **Análisis y Diseño de Sistemas**.*
