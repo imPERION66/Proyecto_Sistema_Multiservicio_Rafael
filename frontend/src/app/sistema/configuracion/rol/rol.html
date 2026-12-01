@@ -24,6 +24,34 @@
           [(ngModel)]="filtroBusqueda" />
       </div>
 
+      <!-- Pestañas horizontales de filtro por estado -->
+      <div class="rol-filtro-tabs" role="group" aria-label="Filtrar roles por estado">
+        <button
+          type="button"
+          class="rol-tab-btn"
+          [class.active]="filtroEstado === 'Todos'"
+          (click)="filtroEstado = 'Todos'">
+          Todos
+          <span class="rol-tab-count">{{ totalRoles }}</span>
+        </button>
+        <button
+          type="button"
+          class="rol-tab-btn"
+          [class.active]="filtroEstado === 'Activos'"
+          (click)="filtroEstado = 'Activos'">
+          Activos
+          <span class="rol-tab-count">{{ totalActivos }}</span>
+        </button>
+        <button
+          type="button"
+          class="rol-tab-btn"
+          [class.active]="filtroEstado === 'Inactivos'"
+          (click)="filtroEstado = 'Inactivos'">
+          Inactivos
+          <span class="rol-tab-count">{{ totalInactivos }}</span>
+        </button>
+      </div>
+
       <button class="btn btn-nuevo-rol" (click)="abrirModal()">
         <i class="bi bi-plus-lg me-2"></i> Nuevo Rol
       </button>
@@ -73,12 +101,18 @@
 
       <!-- Footer con acciones -->
       <div class="rol-card-footer">
-        <button class="btn-accion editar" (click)="abrirModalEdit(rol)" title="Editar">
+        <button class="btn-accion editar" (click)="abrirModalEdit(rol)" title="Editar rol">
           <i class="bi bi-pencil-fill"></i> Editar
         </button>
-        <!-- <button class="btn-accion eliminar" (click)="eliminarRol(rol.id)" title="Eliminar">
-          <i class="bi bi-trash3-fill"></i> Eliminar
-        </button> -->
+        <button
+          class="btn-accion"
+          [class.eliminar]="puedeEliminar(rol)"
+          [class.eliminar-bloqueado]="!puedeEliminar(rol)"
+          (click)="eliminarRol(rol)"
+          [title]="motivoNoEliminable(rol)">
+          <i class="bi" [class.bi-trash3-fill]="puedeEliminar(rol)" [class.bi-lock-fill]="!puedeEliminar(rol)"></i>
+          {{ puedeEliminar(rol) ? 'Eliminar' : 'Protegido' }}
+        </button>
       </div>
     </div>
   </div>

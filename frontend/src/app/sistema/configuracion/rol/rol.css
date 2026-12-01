@@ -42,7 +42,7 @@
 }
 
 .input-busqueda {
-  width: 280px;
+  width: 240px;
 }
 
 .input-busqueda .form-control,
@@ -55,6 +55,59 @@
 .input-busqueda .form-control:focus {
   box-shadow: none;
   border-color: #b91c1c;
+}
+
+/* ─── Pestañas horizontales de filtro ──────────────────────────── */
+.rol-filtro-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+  height: 40px;
+}
+
+.rol-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0 11px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+
+.rol-tab-btn:hover {
+  color: #1e293b;
+}
+
+.rol-tab-btn.active {
+  background: #ffffff;
+  color: #b91c1c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.rol-tab-count {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 12px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.rol-tab-btn.active .rol-tab-count {
+  background: rgba(185, 28, 28, 0.12);
+  color: #b91c1c;
 }
 
 .btn-nuevo-rol {
@@ -257,6 +310,18 @@
   background: #ffe4e6;
 }
 
+.btn-accion.eliminar-bloqueado {
+  background: #f8fafc;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  cursor: not-allowed;
+}
+
+.btn-accion.eliminar-bloqueado:hover {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
 /* ─── Estado vacío ─────────────────────────────────────────────── */
 .rol-vacio {
   text-align: center;
@@ -302,6 +367,16 @@
 
   .input-busqueda {
     width: 100%;
+  }
+
+  .rol-filtro-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rol-tab-btn {
+    flex: 1;
+    justify-content: center;
   }
 
   .btn-nuevo-rol {

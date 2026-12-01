@@ -47,4 +47,8 @@ public class RolMenuFachada {
         System.out.println("Procesando creación de rol por usuario: " + usuarioLogueado);
         return rolDao.agregarRol(usuarioLogueado, nuevoRol);
     }
+
+    public Map<String, Object> eliminarRol(int idCargo, String usuarioLogueado) {
+        return rolDao.eliminarRol(idCargo, usuarioLogueado);
+    }
 }

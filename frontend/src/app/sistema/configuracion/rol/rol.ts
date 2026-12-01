@@ -14,9 +14,11 @@ import Swal from 'sweetalert2';
 })
 export class Rol implements OnInit {
   filtroBusqueda = '';
+  filtroEstado: 'Todos' | 'Activos' | 'Inactivos' = 'Todos';
   roles: any[] = [];
   mostrarModal = false;
 
+  private readonly rolesPrincipales = ['administrador', 'vendedor'];
   private URL = `${API_BASE_URL}/api/configuracion`;
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
@@ -54,24 +56,73 @@ export class Rol implements OnInit {
   cargarRoles() {
     this.http.get<any[]>(`${this.URL}/roles/listar`).subscribe({
       next: (data) => {
-        this.roles = data.map((rol) => ({
-          id: rol.id,
-          nombre: rol.nombre,
-          menus: rol.menus,
-          descripcion: 'Rol del sistema',
-          activo: rol.estado === 'Activo',
-        }));
+        this.roles = (data || []).map((rol) => {
+          const nombre = (rol.nombre || '').trim();
+          const esPrincipal =
+            rol.esPrincipal === true ||
+            this.rolesPrincipales.includes(nombre.toLowerCase());
+          const asociados = Number(rol.asociados || 0);
+
+          let descripcion = 'Rol del sistema · Sin asociados';
+          if (esPrincipal) {
+            descripcion = asociados > 0
+              ? `Rol principal · ${asociados} ${asociados === 1 ? 'asociado' : 'asociados'}`
+              : 'Rol principal del sistema';
+          } else if (asociados > 0) {
+            descripcion = `Rol del sistema · ${asociados} ${asociados === 1 ? 'asociado' : 'asociados'}`;
+          }
+
+          return {
+            id: rol.id,
+            nombre,
+            menus: rol.menus || [],
+            descripcion,
+            activo: rol.estado === 'Activo',
+            asociados,
+            esPrincipal,
+          };
+        });
         this.cdr.detectChanges();
       },
       error: (e) => console.error('Error al cargar roles:', e),
     });
   }
 
+  get totalRoles(): number {
+    return this.roles.length;
+  }
+
+  get totalActivos(): number {
+    return this.roles.filter((r) => r.activo).length;
+  }
+
+  get totalInactivos(): number {
+    return this.roles.filter((r) => !r.activo).length;
+  }
+
   get rolesFiltrados() {
+    const busqueda = this.filtroBusqueda.trim().toLowerCase();
     return this.roles.filter((r) => {
-      const txt = `${r.nombre} ${r.menus}`.toLowerCase();
-      return txt.includes(this.filtroBusqueda.toLowerCase());
+      if (this.filtroEstado === 'Activos' && !r.activo) return false;
+      if (this.filtroEstado === 'Inactivos' && r.activo) return false;
+      if (!busqueda) return true;
+      const txt = `${r.nombre} ${(r.menus || []).join(' ')}`.toLowerCase();
+      return txt.includes(busqueda);
     });
+  }
+
+  puedeEliminar(rol: any): boolean {
+    return !rol.esPrincipal && (rol.asociados || 0) === 0;
+  }
+
+  motivoNoEliminable(rol: any): string {
+    if (rol.esPrincipal) {
+      return `El rol "${rol.nombre}" es un rol principal del sistema y está protegido.`;
+    }
+    if ((rol.asociados || 0) > 0) {
+      return `Tiene ${rol.asociados} trabajador(es) o usuario(s) asociado(s). Desactívelo desde Editar.`;
+    }
+    return 'Eliminar rol';
   }
 
   abrirModal() {
@@ -84,12 +135,52 @@ export class Rol implements OnInit {
     });
   }
 
-  eliminarRol(id: number) {
+  eliminarRol(rol: any) {
+    if (!this.puedeEliminar(rol)) {
+      Swal.fire({
+        title: 'Rol protegido',
+        text: this.motivoNoEliminable(rol),
+        icon: 'info',
+        confirmButtonColor: '#b91c1c',
+      });
+      return;
+    }
+
     Swal.fire({
-      title: 'Eliminar',
-      text: '¿Desea continuar?',
+      title: `¿Eliminar rol "${rol.nombre}"?`,
+      text: 'Este rol no tiene trabajadores ni usuarios asociados. Se eliminará permanentemente de la base de datos.',
       icon: 'warning',
       showCancelButton: true,
+      confirmButtonColor: '#b91c1c',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.http.delete<any>(`${this.URL}/roles/eliminar/${rol.id}`).subscribe({
+        next: (res) => {
+          Swal.fire({
+            title: 'Eliminado',
+            text: res?.mensaje || `El rol "${rol.nombre}" fue eliminado correctamente.`,
+            icon: 'success',
+            confirmButtonColor: '#b91c1c',
+          });
+          this.cargarRoles();
+        },
+        error: (err) => {
+          const msg =
+            err?.error?.mensaje ||
+            'No se pudo eliminar el rol. Verifique si tiene usuarios o trabajadores asociados.';
+          Swal.fire({
+            title: 'No se pudo eliminar',
+            text: msg,
+            icon: 'warning',
+            confirmButtonColor: '#b91c1c',
+          });
+          this.cargarRoles();
+        },
+      });
     });
   }
 

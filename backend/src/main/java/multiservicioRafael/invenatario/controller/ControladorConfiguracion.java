@@ -64,6 +64,28 @@ public class ControladorConfiguracion {
         }
     }
 
+    @DeleteMapping("/roles/eliminar/{id}")
+    public ResponseEntity<Map<String, Object>> eliminarRol(@PathVariable("id") int idCargo) {
+        try {
+            Map<String, Object> resultado = rolMenuFachada.eliminarRol(idCargo, UsuarioLogeado.getUsuario());
+            boolean ok = Boolean.TRUE.equals(resultado.get("ok"));
+            if (ok) {
+                return ResponseEntity.ok(resultado);
+            }
+            String codigo = String.valueOf(resultado.getOrDefault("codigo", "ERROR"));
+            if ("NO_ENCONTRADO".equals(codigo)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resultado);
+            }
+            if ("ROL_PROTEGIDO".equals(codigo) || "EN_USO".equals(codigo)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(resultado);
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(resultado);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("ok", false, "codigo", "ERROR_INTERNO", "mensaje", "Error interno al eliminar rol."));
+        }
+    }
+
     // 1. MÉTODO EXCLUSIVO PARA VALIDAR EN TIEMPO REAL
     @PostMapping("/validar-password-actual")
     public ResponseEntity<Boolean> validarPasswordActual(@RequestBody Map<String, String> datos) {

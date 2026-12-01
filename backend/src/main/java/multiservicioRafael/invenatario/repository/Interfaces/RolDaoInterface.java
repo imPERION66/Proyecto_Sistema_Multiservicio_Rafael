@@ -10,4 +10,6 @@ public interface RolDaoInterface {
     boolean actualizarRolCompleto(String nombreRol, String estado, String usuarioOperador, ArrayList<String> menus);
 
     boolean agregarRol(String usuario, Map<String, Object> nuevoRol);
+
+    Map<String, Object> eliminarRol(int idCargo, String usuarioOperador);
 }
