@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '@config';
-import { Component, OnInit, inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +18,7 @@ interface CajaActual {
   templateUrl: './servicio.html',
   styleUrl: './servicio.css',
 })
-export class Servicio implements OnInit {
+export class Servicio implements OnInit, OnDestroy {
   private router     = inject(Router);
   private http       = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
@@ -32,6 +32,21 @@ export class Servicio implements OnInit {
   cajaActual: CajaActual | null = null;
 
   private inicializado = false;
+
+  tiempoTurno = '00:00:00';
+  private timerId: any = null;
+
+  private actualizarTiempo() {
+    if (!this.cajaActual) { this.tiempoTurno = '00:00:00'; return; }
+    const seg = Math.max(0, Math.floor((Date.now() - new Date(this.cajaActual.fec_apertura).getTime()) / 1000));
+    const p = (n: number) => String(n).padStart(2, '0');
+    this.tiempoTurno = `${p(Math.floor(seg / 3600))}:${p(Math.floor((seg % 3600) / 60))}:${p(seg % 60)}`;
+    this.cdr.detectChanges();
+  }
+
+  ngOnDestroy() {
+    if (this.timerId) clearInterval(this.timerId);
+  }
 
   constructor() {
     this.router.events.pipe(
@@ -64,6 +79,11 @@ export class Servicio implements OnInit {
       next: (res) => {
         this.cajaAbierta = !!res?.abierta;
         this.cajaActual = res?.caja || null;
+        if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+        if (this.cajaAbierta && this.cajaActual) {
+          this.actualizarTiempo();
+          this.timerId = setInterval(() => this.actualizarTiempo(), 1000);
+        }
         this.cargandoCaja = false;
         this.cdr.detectChanges();
       },

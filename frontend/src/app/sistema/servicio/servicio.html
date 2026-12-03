@@ -1,67 +1,95 @@
 <div class="p-3">
     <router-outlet></router-outlet>
 
-    <div *ngIf="!hasChildRoute()">
+    <div *ngIf="!hasChildRoute()" class="caja">
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <div>
-                <h3 class="mb-1">Control de Caja</h3>
-                <p class="text-muted mb-0">
-                    Apertura y cierre de caja general, válido tanto para <b>Ventas</b> como para <b>Mantenimientos</b>.
-                </p>
-            </div>
-        </div>
+        <header class="caja-head">
+            <h3 class="caja-title">Control de Caja</h3>
+            <p class="caja-sub">Un solo turno de caja para <b>Ventas</b> y <b>Mantenimientos</b>.</p>
+        </header>
 
-        <!-- Cargando estado -->
-        <div *ngIf="cargandoCaja" class="card shadow-sm border-0">
-            <div class="card-body text-center py-5 text-muted">
-                <div class="spinner-border text-danger mb-2" role="status"></div>
-                <p class="mb-0">Consultando estado de caja...</p>
-            </div>
-        </div>
+        <!-- Cargando -->
+        <section *ngIf="cargandoCaja" class="caja-loading">
+            <div class="spinner-border text-danger" role="status"></div>
+            <span>Consultando estado de caja...</span>
+        </section>
 
         <!-- Caja cerrada -->
-        <div *ngIf="!cargandoCaja && !cajaAbierta" class="card shadow-sm border-0">
-            <div class="card-body text-center py-5">
-                <i class="bi bi-lock-fill text-danger" style="font-size: 2.5rem;"></i>
-                <h5 class="mt-3 mb-1">La caja está cerrada</h5>
-                <p class="text-muted mb-4">Debes abrir caja antes de registrar ventas o mantenimientos.</p>
-                <button class="btn btn-danger px-4" (click)="abrirCaja()">
-                    <i class="bi bi-unlock-fill me-1"></i> Abrir caja
+        <section *ngIf="!cargandoCaja && !cajaAbierta" class="caja-closed">
+            <div class="caja-closed__lock" aria-hidden="true">
+                <span class="ring ring--1"></span>
+                <span class="ring ring--2"></span>
+                <i class="bi bi-lock-fill"></i>
+            </div>
+            <div class="caja-closed__text">
+                <span class="caja-state caja-state--off"><i class="bi bi-circle-fill"></i> Caja cerrada</span>
+                <h4>Abre el turno para empezar a cobrar</h4>
+                <p>Mientras la caja esté cerrada no se pueden registrar ventas ni mantenimientos.</p>
+                <button class="caja-btn-main" (click)="abrirCaja()">
+                    <i class="bi bi-unlock-fill"></i> Abrir caja
                 </button>
             </div>
-        </div>
+        </section>
 
         <!-- Caja abierta -->
-        <div *ngIf="!cargandoCaja && cajaAbierta && cajaActual" class="card shadow-sm border-0">
-            <div class="card-body py-4">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <section *ngIf="!cargandoCaja && cajaAbierta && cajaActual" class="caja-open">
+
+            <!-- Display del turno -->
+            <article class="caja-display">
+                <div class="caja-display__top">
+                    <span class="caja-state caja-state--on"><i class="bi bi-circle-fill"></i> Caja abierta</span>
+                    <button class="caja-btn-close" (click)="cerrarCaja()">
+                        <i class="bi bi-lock-fill"></i> Cerrar caja
+                    </button>
+                </div>
+
+                <p class="caja-display__label">Saldo inicial</p>
+                <p class="caja-display__amount"><small>S/</small>{{ cajaActual.saldo_inicial | number:'1.2-2' }}</p>
+
+                <div class="caja-display__meta">
                     <div>
-                        <span class="badge bg-success mb-2"><i class="bi bi-unlock-fill me-1"></i> Caja abierta</span>
-                        <p class="mb-1"><b>Apertura:</b> {{ cajaActual.fec_apertura | date:'dd/MM/yyyy HH:mm' }}</p>
-                        <p class="mb-0"><b>Saldo inicial:</b> S/ {{ cajaActual.saldo_inicial | number:'1.2-2' }}</p>
+                        <span>Apertura</span>
+                        <b>{{ cajaActual.fec_apertura | date:'dd/MM/yyyy' }}</b>
+                        <em>{{ cajaActual.fec_apertura | date:'HH:mm' }} h</em>
                     </div>
-                    <button class="btn btn-outline-danger" (click)="cerrarCaja()">
-                        <i class="bi bi-lock-fill me-1"></i> Cerrar caja
-                    </button>
+                    <div>
+                        <span>Tiempo de turno</span>
+                        <b class="caja-timer">{{ tiempoTurno }}</b>
+                        <em>en curso</em>
+                    </div>
                 </div>
+            </article>
 
-                <hr>
+            <!-- Accesos -->
+            <nav class="caja-actions" aria-label="Accesos con la caja abierta">
+                <button class="caja-action" (click)="irA('ventas')">
+                    <span class="caja-action__icon"><i class="bi bi-cash-coin"></i></span>
+                    <span class="caja-action__text">
+                        <b>Venta</b>
+                        <small>Vender productos y repuestos</small>
+                    </span>
+                    <i class="bi bi-chevron-right caja-action__go"></i>
+                </button>
 
-                <p class="text-muted small mb-2">Con la caja abierta, puedes continuar a:</p>
-                <div class="d-flex gap-2 flex-wrap">
-                    <button class="btn btn-outline-dark" (click)="irA('ventas')">
-                        <i class="bi bi-cash-coin me-1"></i> Ir a Venta
-                    </button>
-                    <button class="btn btn-outline-dark" (click)="irA('mantenimiento')">
-                        <i class="bi bi-tools me-1"></i> Ir a Mantenimiento
-                    </button>
-                    <button class="btn btn-outline-dark" (click)="irA('reporte-general')">
-                        <i class="bi bi-file-earmark-bar-graph me-1"></i> Reporte General
-                    </button>
-                </div>
-            </div>
-        </div>
+                <button class="caja-action" (click)="irA('mantenimiento')">
+                    <span class="caja-action__icon"><i class="bi bi-tools"></i></span>
+                    <span class="caja-action__text">
+                        <b>Mantenimiento</b>
+                        <small>Registrar servicios del taller</small>
+                    </span>
+                    <i class="bi bi-chevron-right caja-action__go"></i>
+                </button>
+
+                <button class="caja-action" (click)="irA('reporte-general')">
+                    <span class="caja-action__icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                    <span class="caja-action__text">
+                        <b>Reporte general</b>
+                        <small>Ver lo cobrado en el turno</small>
+                    </span>
+                    <i class="bi bi-chevron-right caja-action__go"></i>
+                </button>
+            </nav>
+        </section>
 
     </div>
 </div>
