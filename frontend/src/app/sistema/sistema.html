@@ -79,10 +79,6 @@
 
         <!-- Tarjeta usuario -->
         <div class="sidebar-user" (click)="cerrarSesion()">
-            <div class="sidebar-avatar">
-                <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="avatar-img-cover">
-                <span *ngIf="!fotoPerfil">{{ getInicialUsuario() }}</span>
-            </div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name">{{ getNombreUsuario() }}</div>
                 <div class="sidebar-user-role">Cerrar sesión</div>
@@ -164,11 +160,6 @@
                     </button>
 
                     <div *ngIf="mostrarMenuPerfil" class="top-dropdown-menu top-dropdown-menu--perfil shadow">
-                        <div class="top-dropdown-header">
-                            <div class="fw-semibold text-dark small text-truncate">{{ getNombreUsuario() }}</div>
-                            <div class="text-muted" style="font-size: 11px;">{{ getRolUsuario() }}</div>
-                        </div>
-                        <div class="top-dropdown-divider"></div>
                         <button type="button" class="top-dropdown-item" (click)="irAMiPerfil()">
                             <i class="bi bi-person-circle text-danger"></i>
                             <span>Mi Perfil</span>
@@ -176,11 +167,6 @@
                         <button type="button" class="top-dropdown-item" (click)="irACambiarContrasena()">
                             <i class="bi bi-key text-secondary"></i>
                             <span>Cambiar contraseña</span>
-                        </button>
-                        <div class="top-dropdown-divider"></div>
-                        <button type="button" class="top-dropdown-item text-danger" (click)="cerrarSesion()">
-                            <i class="bi bi-box-arrow-right text-danger"></i>
-                            <span>Cerrar sesión</span>
                         </button>
                     </div>
                 </div>
@@ -263,10 +249,6 @@
         </nav>
 
         <div class="sidebar-user mt-3" (click)="cerrarSesion()">
-            <div class="sidebar-avatar">
-                <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="avatar-img-cover">
-                <span *ngIf="!fotoPerfil">{{ getInicialUsuario() }}</span>
-            </div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name">{{ getNombreUsuario() }}</div>
                 <div class="sidebar-user-role">Cerrar sesión</div>
