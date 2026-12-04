@@ -13,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+
+
 /**
  * Lee la actividad reciente del sistema (quién hizo qué, cuándo y sobre qué
  * tabla) desde las tablas auditoria + detalle_auditoria. No escribe nada:
@@ -29,7 +31,7 @@ public class AuditoriaDao implements AuditoriaDaoInterface {
         List<Map<String, Object>> actividades = new ArrayList<>();
         int total = 0;
 
-        StringBuilder where = new StringBuilder(" WHERE a.fecha_auditoria::date BETWEEN ? AND ? ");
+        StringBuilder where = new StringBuilder(" WHERE (a.fecha_auditoria AT TIME ZONE 'UTC' AT TIME ZONE 'America/Lima')::date BETWEEN ? AND ? ");
         List<Object> params = new ArrayList<>();
         params.add(desde);
         params.add(hasta);
@@ -61,7 +63,7 @@ public class AuditoriaDao implements AuditoriaDaoInterface {
                 }
             }
 
-            String sql = "SELECT a.fecha_auditoria, da.tipo_accion, da.tabla_afectada, " +
+            String sql = "SELECT to_char((a.fecha_auditoria AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima', 'YYYY-MM-DD\"T\"HH24:MI:SS\"-05:00\"') AS fecha_lima, da.tipo_accion, da.tabla_afectada, " +
                     "da.id_registro, da.descripcion, da.datos_anteriores, da.datos_nuevos, u.usuario AS usuario_login, " +
                     "t.nro_documento AS dni_trabajador, " +
                     "trim(t.nombre || ' ' || t.apellido_paterno) AS nombre_trabajador " +
@@ -75,7 +77,7 @@ public class AuditoriaDao implements AuditoriaDaoInterface {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Map<String, Object> fila = new LinkedHashMap<>();
-                        fila.put("fecha", rs.getTimestamp("fecha_auditoria").toString());
+                        fila.put("fecha", rs.getString("fecha_lima"));
                         fila.put("tipoAccion", rs.getString("tipo_accion"));
                         fila.put("tabla", rs.getString("tabla_afectada"));
                         fila.put("idRegistro", rs.getObject("id_registro"));
