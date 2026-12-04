@@ -11,4 +11,7 @@ public interface TrabajadorDaoInterfas {
     ArrayList<Map<String, Object>> listarCargos();
     ArrayList<Map<String, Object>> listarDocumentos();
     String editarTrabajador(Trabajador t, String usuarioLogueado, String username, String password);
+    Map<String, Object> obtenerPerfilPorUsuario(String username);
+    Map<String, Object> actualizarMiPerfil(String username, String celular, String direccion);
+    Map<String, Object> actualizarFotoPerfil(String username, String fotoBase64);
 }

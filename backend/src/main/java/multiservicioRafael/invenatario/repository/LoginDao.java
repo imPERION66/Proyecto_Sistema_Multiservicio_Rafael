@@ -35,7 +35,26 @@ public class LoginDao implements LoginDaoInterface {
                         if (partes.length >= 2) apellidoPat = partes[1].trim();
                         if (partes.length >= 3) apellidoMat = partes[2].trim();
                     }
-                    return new Usuario(user, rolNombre, menus, nombre, apellidoMat, apellidoPat);
+                    Usuario usuario = new Usuario(user, rolNombre, menus, nombre, apellidoMat, apellidoPat);
+                    try {
+                        TrabajadorDao.asegurarColumnaFotoPerfil(conexion);
+                        String sqlPerfil = "SELECT t.nro_documento, t.foto_perfil " +
+                                "FROM public.usuario u " +
+                                "JOIN public.trabajador t ON u.id_trabajador = t.id_trabajador " +
+                                "WHERE u.usuario = ? LIMIT 1";
+                        try (PreparedStatement psPerfil = conexion.prepareStatement(sqlPerfil)) {
+                            psPerfil.setString(1, user);
+                            try (ResultSet rsPerfil = psPerfil.executeQuery()) {
+                                if (rsPerfil.next()) {
+                                    usuario.setNumeroDocumento(rsPerfil.getString("nro_documento"));
+                                    usuario.setFotoPerfil(rsPerfil.getString("foto_perfil"));
+                                }
+                            }
+                        }
+                    } catch (Exception ePerfil) {
+                        System.err.println("Aviso cargando foto_perfil en login: " + ePerfil.getMessage());
+                    }
+                    return usuario;
                 }
             }
         } catch (Exception e) {

@@ -98,6 +98,74 @@ public class TrabajadorFachada {
         return exportador.generarExcel("Reporte de Personal", headers, keys, trabajadores);
     }
 
+    public Map<String, Object> obtenerMiPerfil(String usuarioLogueado) {
+        if (usuarioLogueado == null || usuarioLogueado.isBlank()) {
+            return null;
+        }
+        return trabajadorDao.obtenerPerfilPorUsuario(usuarioLogueado.trim());
+    }
+
+    public Map<String, Object> actualizarMiPerfil(String usuarioLogueado, Map<String, Object> datos) {
+        Map<String, Object> error = new java.util.LinkedHashMap<>();
+        if (usuarioLogueado == null || usuarioLogueado.isBlank()) {
+            error.put("ok", false);
+            error.put("codigo", "NO_AUTENTICADO");
+            error.put("mensaje", "Sesión no identificada.");
+            return error;
+        }
+
+        String celular = obtenerStringSeguro(datos != null ? datos.get("celular") : null, "");
+        String direccion = obtenerStringSeguro(datos != null ? datos.get("direccion") : null, "");
+
+        if (!celular.matches("^\\d{9}$")) {
+            error.put("ok", false);
+            error.put("codigo", "CELULAR_INVALIDO");
+            error.put("mensaje", "El número de celular debe contener exactamente 9 dígitos numéricos.");
+            return error;
+        }
+
+        if (direccion.isEmpty() || direccion.length() > 200) {
+            error.put("ok", false);
+            error.put("codigo", "DIRECCION_INVALIDA");
+            error.put("mensaje", "La dirección es obligatoria y no puede superar los 200 caracteres.");
+            return error;
+        }
+
+        return trabajadorDao.actualizarMiPerfil(usuarioLogueado.trim(), celular, direccion);
+    }
+
+    public Map<String, Object> actualizarMiFotoPerfil(String usuarioLogueado, String fotoBase64) {
+        Map<String, Object> error = new java.util.LinkedHashMap<>();
+        if (usuarioLogueado == null || usuarioLogueado.isBlank()) {
+            error.put("ok", false);
+            error.put("codigo", "NO_AUTENTICADO");
+            error.put("mensaje", "Sesión no identificada.");
+            return error;
+        }
+
+        if (fotoBase64 != null && !fotoBase64.isBlank()) {
+            String trimmed = fotoBase64.trim();
+            boolean formatoValido = trimmed.startsWith("data:image/jpeg;base64,")
+                    || trimmed.startsWith("data:image/jpg;base64,")
+                    || trimmed.startsWith("data:image/png;base64,")
+                    || trimmed.startsWith("data:image/webp;base64,");
+            if (!formatoValido) {
+                error.put("ok", false);
+                error.put("codigo", "FORMATO_INVALIDO");
+                error.put("mensaje", "Solo se permiten imágenes en formato JPG, PNG o WEBP.");
+                return error;
+            }
+            if (trimmed.length() > 550_000) {
+                error.put("ok", false);
+                error.put("codigo", "IMAGEN_MUY_GRANDE");
+                error.put("mensaje", "La imagen supera el tamaño máximo permitido.");
+                return error;
+            }
+        }
+
+        return trabajadorDao.actualizarFotoPerfil(usuarioLogueado.trim(), fotoBase64);
+    }
+
     private String obtenerStringSeguro(Object valor, String valorDefecto) {
         if (valor == null) {
             return valorDefecto;

@@ -79,7 +79,10 @@
 
         <!-- Tarjeta usuario -->
         <div class="sidebar-user" (click)="cerrarSesion()">
-            <div class="sidebar-avatar">{{ getInicialUsuario() }}</div>
+            <div class="sidebar-avatar">
+                <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="avatar-img-cover">
+                <span *ngIf="!fotoPerfil">{{ getInicialUsuario() }}</span>
+            </div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name">{{ getNombreUsuario() }}</div>
                 <div class="sidebar-user-role">Cerrar sesión</div>
@@ -102,11 +105,84 @@
                 <i class="bi bi-chevron-right"></i>
                 <span class="top-navbar-breadcrumb-current">{{ getNombreRuta() }}</span>
             </div>
-            <div class="top-navbar-profile ms-auto">
-                <div class="top-navbar-avatar">{{ getInicialUsuario() }}</div>
-                <div class="d-none d-sm-block">
-                    <div class="top-navbar-name">{{ getNombreUsuario() }}</div>
-                    <div class="top-navbar-role">{{ getRolUsuario() }}</div>
+            <div class="top-navbar-profile-area ms-auto">
+                <!-- Avatar con ícono de cámara y menú de 2 opciones -->
+                <div class="top-navbar-avatar-wrap">
+                    <button type="button"
+                            class="top-navbar-avatar-btn"
+                            (click)="toggleMenuFotoHeader($event)"
+                            [disabled]="subiendoFotoHeader"
+                            title="Foto de perfil"
+                            aria-label="Opciones de foto de perfil">
+                        <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="avatar-img-cover">
+                        <i *ngIf="!fotoPerfil && !subiendoFotoHeader" class="bi bi-camera-fill"></i>
+                        <span *ngIf="subiendoFotoHeader" class="spinner-border spinner-border-sm text-white"></span>
+                        <span *ngIf="fotoPerfil && !subiendoFotoHeader" class="top-navbar-camera-badge">
+                            <i class="bi bi-camera-fill"></i>
+                        </span>
+                    </button>
+
+                    <!-- Opciones al hacer clic en la camarita -->
+                    <div *ngIf="mostrarMenuFotoHeader" class="top-dropdown-menu top-dropdown-menu--foto shadow">
+                        <button type="button" class="top-dropdown-item" (click)="visualizarFotoHeader()">
+                            <i class="bi bi-eye text-primary"></i>
+                            <span>Visualizar foto de perfil</span>
+                        </button>
+                        <button type="button" class="top-dropdown-item" (click)="abrirSelectorFotoHeader()">
+                            <i class="bi bi-camera text-danger"></i>
+                            <span>Reemplazar foto de perfil</span>
+                        </button>
+                        <ng-container *ngIf="fotoPerfil">
+                            <div class="top-dropdown-divider"></div>
+                            <button type="button" class="top-dropdown-item text-danger" (click)="quitarFotoHeader()">
+                                <i class="bi bi-trash text-danger"></i>
+                                <span>Quitar foto de perfil</span>
+                            </button>
+                        </ng-container>
+                    </div>
+
+                    <input #inputFotoHeader
+                           type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           class="d-none"
+                           (change)="onArchivoFotoHeader($event)">
+                </div>
+
+                <!-- Nombre y Rol interactivo (hover o clic -> Mi Perfil) -->
+                <div class="top-navbar-user-wrap"
+                     (mouseenter)="abrirMenuPerfilHover()"
+                     (mouseleave)="programarCerrarMenuPerfil()">
+                    <button type="button"
+                            class="top-navbar-profile"
+                            (click)="toggleMenuPerfil($event)"
+                            title="Ir a Mi Perfil">
+                        <div class="d-none d-sm-block text-start">
+                            <div class="top-navbar-name">{{ getNombreUsuario() }}</div>
+                            <div class="top-navbar-role">{{ getRolUsuario() }}</div>
+                        </div>
+                        <i class="bi bi-chevron-down top-navbar-chevron d-none d-sm-inline"></i>
+                    </button>
+
+                    <div *ngIf="mostrarMenuPerfil" class="top-dropdown-menu top-dropdown-menu--perfil shadow">
+                        <div class="top-dropdown-header">
+                            <div class="fw-semibold text-dark small text-truncate">{{ getNombreUsuario() }}</div>
+                            <div class="text-muted" style="font-size: 11px;">{{ getRolUsuario() }}</div>
+                        </div>
+                        <div class="top-dropdown-divider"></div>
+                        <button type="button" class="top-dropdown-item" (click)="irAMiPerfil()">
+                            <i class="bi bi-person-circle text-danger"></i>
+                            <span>Mi Perfil</span>
+                        </button>
+                        <button type="button" class="top-dropdown-item" (click)="irACambiarContrasena()">
+                            <i class="bi bi-key text-secondary"></i>
+                            <span>Cambiar contraseña</span>
+                        </button>
+                        <div class="top-dropdown-divider"></div>
+                        <button type="button" class="top-dropdown-item text-danger" (click)="cerrarSesion()">
+                            <i class="bi bi-box-arrow-right text-danger"></i>
+                            <span>Cerrar sesión</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -187,7 +263,10 @@
         </nav>
 
         <div class="sidebar-user mt-3" (click)="cerrarSesion()">
-            <div class="sidebar-avatar">{{ getInicialUsuario() }}</div>
+            <div class="sidebar-avatar">
+                <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="avatar-img-cover">
+                <span *ngIf="!fotoPerfil">{{ getInicialUsuario() }}</span>
+            </div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name">{{ getNombreUsuario() }}</div>
                 <div class="sidebar-user-role">Cerrar sesión</div>
@@ -196,3 +275,32 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Visor de Foto de Perfil (desde navbar superior) -->
+<div class="modal fade" [class.show]="mostrarVisorFotoHeader" [style.display]="mostrarVisorFotoHeader ? 'block' : 'none'" tabindex="-1" role="dialog" (click)="cerrarVisorFotoHeader()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 py-3">
+                <h6 class="modal-title fw-bold mb-0">
+                    <i class="bi bi-person-square me-2 text-danger"></i> Foto de Perfil
+                </h6>
+                <button type="button" class="btn-close btn-close-white" (click)="cerrarVisorFotoHeader()"></button>
+            </div>
+            <div class="modal-body p-4 text-center bg-light">
+                <img *ngIf="fotoPerfil" [src]="fotoPerfil" alt="Foto de perfil" class="header-visor-img rounded shadow-sm">
+            </div>
+            <div class="modal-footer border-0 bg-white justify-content-between">
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="quitarFotoHeader()" [disabled]="subiendoFotoHeader">
+                    <i class="bi bi-trash me-1"></i> Quitar foto
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cerrarVisorFotoHeader()">Cerrar</button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="abrirSelectorFotoHeader()" [disabled]="subiendoFotoHeader">
+                        <i class="bi bi-camera me-1"></i> Reemplazar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="mostrarVisorFotoHeader" class="modal-backdrop fade show"></div>

@@ -16,6 +16,7 @@ public class Trabajador {
     private String estado;
     private String fecha;
     private String hora;
+    private String fotoPerfil;
 
     public Trabajador() {
     }
@@ -149,6 +150,14 @@ public class Trabajador {
 
     public void setHora(String hora) {
         this.hora = hora;
+    }
+
+    public String getFotoPerfil() {
+        return fotoPerfil;
+    }
+
+    public void setFotoPerfil(String fotoPerfil) {
+        this.fotoPerfil = fotoPerfil;
     }
 
     

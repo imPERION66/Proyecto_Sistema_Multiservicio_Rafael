@@ -40,6 +40,7 @@ import { Compra } from './sistema/compra/compra';
 import { NuevaCompra } from './sistema/compra/nueva-compra/nueva-compra';
 import { Auditoria } from './sistema/auditoria/auditoria';
 import { DetallesAuditoria } from './sistema/auditoria/detalles-auditoria/detalles-auditoria';
+import { Perfil } from './sistema/perfil/perfil';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -51,6 +52,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: Dashboard },
+      { path: 'perfil', component: Perfil },
       { path: 'auditoria',
         component: Auditoria,
         children: [

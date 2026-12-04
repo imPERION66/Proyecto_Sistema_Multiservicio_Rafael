@@ -165,4 +165,48 @@ public class ControladorTrabajador {
 
         return ResponseEntity.ok(resultado);
     }
+
+    @GetMapping("/mi-perfil")
+    public ResponseEntity<?> obtenerMiPerfil() {
+        String usuario = UsuarioLogeado.getUsuario();
+        if (usuario == null || usuario.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("ok", false, "mensaje", "Usuario no autenticado."));
+        }
+        Map<String, Object> perfil = trabajadorFachada.obtenerMiPerfil(usuario);
+        if (perfil == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("ok", false, "mensaje", "Perfil no encontrado."));
+        }
+        return ResponseEntity.ok(perfil);
+    }
+
+    @PutMapping("/mi-perfil")
+    public ResponseEntity<Map<String, Object>> actualizarMiPerfil(@RequestBody Map<String, Object> datos) {
+        String usuario = UsuarioLogeado.getUsuario();
+        if (usuario == null || usuario.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("ok", false, "codigo", "NO_AUTENTICADO", "mensaje", "Usuario no autenticado."));
+        }
+        Map<String, Object> resp = trabajadorFachada.actualizarMiPerfil(usuario, datos);
+        if (Boolean.TRUE.equals(resp.get("ok"))) {
+            return ResponseEntity.ok(resp);
+        }
+        return ResponseEntity.badRequest().body(resp);
+    }
+
+    @PutMapping("/mi-perfil/foto")
+    public ResponseEntity<Map<String, Object>> actualizarMiFotoPerfil(@RequestBody Map<String, String> body) {
+        String usuario = UsuarioLogeado.getUsuario();
+        if (usuario == null || usuario.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("ok", false, "codigo", "NO_AUTENTICADO", "mensaje", "Usuario no autenticado."));
+        }
+        String fotoBase64 = body != null ? body.get("fotoPerfil") : null;
+        Map<String, Object> resp = trabajadorFachada.actualizarMiFotoPerfil(usuario, fotoBase64);
+        if (Boolean.TRUE.equals(resp.get("ok"))) {
+            return ResponseEntity.ok(resp);
+        }
+        return ResponseEntity.badRequest().body(resp);
+    }
 }

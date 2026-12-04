@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '@config';
 import { Component, OnInit, inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet, ActivatedRoute } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -33,6 +33,7 @@ export class Trabajador implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private http = inject(HttpClient);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   private URL_API = `${API_BASE_URL}/api/trabajadores`;
 
@@ -56,6 +57,11 @@ export class Trabajador implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      const buscar = this.route.snapshot.queryParamMap.get('buscar');
+      if (buscar) {
+        this.filtroBusqueda = buscar;
+        this.estadoSeleccionado = 'Todos';
+      }
       this.cargarTrabajadores();
       this.cargarDocumentos();
       this.cargarCargos();
@@ -228,6 +234,34 @@ export class Trabajador implements OnInit {
     if (!s) return '';
     // Normalize and remove combining diacritical marks (tildes, accents)
     return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  tieneCelularValido(celular: any): boolean {
+    const limpio = String(celular || '').replace(/\D/g, '');
+    return limpio.length >= 9;
+  }
+
+  getUrlWhatsapp(trab: any): string {
+    let numero = String(trab?.celular || '').replace(/\D/g, '');
+    if (numero.length === 9) {
+      numero = `51${numero}`;
+    }
+    const nombre = (trab?.nombre || '').trim();
+    const mensaje = nombre
+      ? `Hola ${nombre}, te escribimos desde Multiservicio Rafael.`
+      : 'Hola, te escribimos desde Multiservicio Rafael.';
+    return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  }
+
+  tieneCorreoValido(correo: any): boolean {
+    const val = String(correo || '').trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  }
+
+  getUrlGmail(trab: any): string {
+    const correo = String(trab?.correo || '').trim();
+    const asunto = 'Contacto - Multiservicio Rafael';
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(correo)}&su=${encodeURIComponent(asunto)}`;
   }
 
   abrirModal() {

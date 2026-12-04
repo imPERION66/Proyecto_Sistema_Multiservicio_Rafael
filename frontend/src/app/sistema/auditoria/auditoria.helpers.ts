@@ -108,7 +108,7 @@ export function extraerClaveBusqueda(tabla: string, descripcion: string, idRegis
     return null;
   }
 
-  if (clave === 'cliente') {
+  if (clave === 'cliente' || clave === 'trabajador') {
     const porDni = texto.match(/DNI:?\s*(\d+)/i);
     if (porDni) return porDni[1];
     return null;
