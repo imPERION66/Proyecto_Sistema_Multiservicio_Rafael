@@ -29,6 +29,13 @@ export class Trabajador implements OnInit {
   trabajadorSeleccionado: any = null;
   trabajadorEditando: any = {};
 
+  // Modal de correo corporativo
+  mostrarModalCorreo = false;
+  trabajadorCorreo: any = null;
+  correoAsunto = '';
+  correoMensaje = '';
+  enviandoCorreo = false;
+
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
   private http = inject(HttpClient);
@@ -260,8 +267,79 @@ export class Trabajador implements OnInit {
 
   getUrlGmail(trab: any): string {
     const correo = String(trab?.correo || '').trim();
-    const asunto = 'Contacto - Multiservicio Rafael';
-    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(correo)}&su=${encodeURIComponent(asunto)}`;
+    const asunto = this.correoAsunto?.trim() || 'Contacto - Multiservicio Rafael';
+    const cuerpo = this.correoMensaje?.trim() || '';
+    const base = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(correo)}&su=${encodeURIComponent(asunto)}`;
+    return cuerpo ? `${base}&body=${encodeURIComponent(cuerpo)}` : base;
+  }
+
+  abrirModalCorreo(trab: any) {
+    this.trabajadorCorreo = trab;
+    this.correoAsunto = 'Comunicado de Gerencia';
+    this.correoMensaje = '';
+    this.enviandoCorreo = false;
+    this.mostrarModalCorreo = true;
+  }
+
+  cerrarModalCorreo() {
+    if (this.enviandoCorreo) return;
+    this.mostrarModalCorreo = false;
+    this.trabajadorCorreo = null;
+    this.correoAsunto = '';
+    this.correoMensaje = '';
+  }
+
+  enviarCorreoCorporativo() {
+    if (!this.trabajadorCorreo || this.enviandoCorreo) return;
+    const asunto = this.correoAsunto.trim();
+    const mensaje = this.correoMensaje.trim();
+    if (!asunto || !mensaje) {
+      Swal.fire('Campos requeridos', 'Completa el asunto y el mensaje para enviar el correo.', 'warning');
+      return;
+    }
+
+    const nombreCompleto = [
+      this.trabajadorCorreo.nombre,
+      this.trabajadorCorreo.apellido_paterno,
+      this.trabajadorCorreo.apellido_materno,
+    ]
+      .filter((p: any) => p && String(p).trim())
+      .join(' ');
+
+    this.enviandoCorreo = true;
+    this.http
+      .post<any>(`${this.URL_API}/correo/contactar`, {
+        correo: this.trabajadorCorreo.correo,
+        nombreTrabajador: nombreCompleto,
+        asunto,
+        mensaje,
+      })
+      .subscribe({
+        next: (resp) => {
+          this.enviandoCorreo = false;
+          if (resp?.ok) {
+            const correoDestino = this.trabajadorCorreo?.correo;
+            this.mostrarModalCorreo = false;
+            this.trabajadorCorreo = null;
+            this.correoAsunto = '';
+            this.correoMensaje = '';
+            Swal.fire({
+              icon: 'success',
+              title: '¡Correo enviado!',
+              text: `El comunicado corporativo fue enviado a ${correoDestino}.`,
+              confirmButtonColor: '#dc3545',
+            });
+          } else {
+            Swal.fire('Error', resp?.mensaje || 'No se pudo enviar el correo.', 'error');
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.enviandoCorreo = false;
+          Swal.fire('Error', err?.error?.mensaje || 'No se pudo enviar el correo corporativo.', 'error');
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   abrirModal() {

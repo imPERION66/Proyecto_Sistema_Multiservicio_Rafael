@@ -77,15 +77,14 @@
                             </div>
                             <div class="d-flex align-items-center gap-2 small text-muted">
                                 <span><i class="bi bi-envelope me-1 text-secondary"></i>{{ trab.correo || '-' }}</span>
-                                <a *ngIf="tieneCorreoValido(trab.correo)"
-                                   [href]="getUrlGmail(trab)"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="btn-contacto btn-contacto--gmail"
-                                   title="Enviar correo por Gmail"
-                                   aria-label="Enviar correo por Gmail">
+                                <button *ngIf="tieneCorreoValido(trab.correo)"
+                                        type="button"
+                                        class="btn-contacto btn-contacto--gmail border-0"
+                                        (click)="abrirModalCorreo(trab)"
+                                        title="Enviar correo corporativo"
+                                        aria-label="Enviar correo corporativo">
                                     <i class="bi bi-envelope-fill"></i>
-                                </a>
+                                </button>
                             </div>
                         </td>
                         <td>
@@ -151,3 +150,82 @@
 </div>
 
 <div *ngIf="mostrarModalMenus" class="modal-backdrop fade show"></div>
+
+<!-- Modal para Enviar Correo Corporativo a un Trabajador -->
+<div class="modal fade" [class.show]="mostrarModalCorreo" [style.display]="mostrarModalCorreo ? 'block' : 'none'" tabindex="-1" role="dialog" (click)="cerrarModalCorreo()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 py-3">
+                <h5 class="modal-title fw-bold mb-0">
+                    <i class="bi bi-envelope-paper-fill me-2 text-danger"></i> Enviar Correo Corporativo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" (click)="cerrarModalCorreo()" [disabled]="enviandoCorreo"></button>
+            </div>
+            <div class="modal-body p-4" *ngIf="trabajadorCorreo">
+                <!-- Destinatario -->
+                <div class="p-3 rounded bg-light border mb-3">
+                    <div class="small text-muted mb-1">Destinatario</div>
+                    <div class="fw-bold text-dark">
+                        {{ trabajadorCorreo.nombre }} {{ trabajadorCorreo.apellido_paterno }} {{ trabajadorCorreo.apellido_materno }}
+                    </div>
+                    <div class="small text-secondary">
+                        <i class="bi bi-envelope me-1"></i>{{ trabajadorCorreo.correo }}
+                    </div>
+                </div>
+
+                <!-- Asunto -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small mb-1">Asunto</label>
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           [(ngModel)]="correoAsunto"
+                           name="correoAsunto"
+                           maxlength="120"
+                           placeholder="Ej: Comunicado de Gerencia"
+                           [disabled]="enviandoCorreo">
+                </div>
+
+                <!-- Mensaje -->
+                <div class="mb-2">
+                    <label class="form-label fw-bold small mb-1">Mensaje</label>
+                    <textarea class="form-control form-control-sm"
+                              rows="5"
+                              [(ngModel)]="correoMensaje"
+                              name="correoMensaje"
+                              maxlength="2000"
+                              placeholder="Escribe el comunicado para el trabajador..."
+                              [disabled]="enviandoCorreo"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-1">
+                        <span class="text-muted" style="font-size: 11px;">
+                            <i class="bi bi-shield-check me-1 text-success"></i>Se enviará con plantilla oficial de <strong>Multiservicios Rafael</strong>.
+                        </span>
+                        <span class="text-muted" style="font-size: 11px;">{{ correoMensaje.length }}/2000</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light justify-content-between px-4 py-3" *ngIf="trabajadorCorreo">
+                <a [href]="getUrlGmail(trabajadorCorreo)"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-link btn-sm text-secondary text-decoration-none px-0"
+                   title="Abrir borrador en tu Gmail personal">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Abrir en Gmail Web
+                </a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" (click)="cerrarModalCorreo()" [disabled]="enviandoCorreo">
+                        Cancelar
+                    </button>
+                    <button type="button"
+                            class="btn btn-danger btn-sm px-4 d-inline-flex align-items-center gap-2"
+                            (click)="enviarCorreoCorporativo()"
+                            [disabled]="enviandoCorreo || !correoAsunto.trim() || !correoMensaje.trim()">
+                        <span *ngIf="enviandoCorreo" class="spinner-border spinner-border-sm"></span>
+                        <i *ngIf="!enviandoCorreo" class="bi bi-send-fill"></i>
+                        {{ enviandoCorreo ? 'Enviando...' : 'Enviar Correo' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="mostrarModalCorreo" class="modal-backdrop fade show"></div>

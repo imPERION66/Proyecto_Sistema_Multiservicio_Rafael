@@ -166,6 +166,15 @@ public class ControladorTrabajador {
         return ResponseEntity.ok(resultado);
     }
 
+    @PostMapping("/correo/contactar")
+    public ResponseEntity<Map<String, Object>> enviarCorreoCorporativo(@RequestBody Map<String, String> request) {
+        Map<String, Object> resp = trabajadorFachada.enviarCorreoCorporativo(UsuarioLogeado.getUsuario(), request);
+        if (Boolean.TRUE.equals(resp.get("ok"))) {
+            return ResponseEntity.ok(resp);
+        }
+        return ResponseEntity.badRequest().body(resp);
+    }
+
     @GetMapping("/mi-perfil")
     public ResponseEntity<?> obtenerMiPerfil() {
         String usuario = UsuarioLogeado.getUsuario();

@@ -4,6 +4,7 @@ import multiservicioRafael.invenatario.modal.Trabajador;
 import multiservicioRafael.invenatario.repository.TrabajadorDao;
 import multiservicioRafael.invenatario.repository.Interfaces.TrabajadorDaoInterfas;
 import multiservicioRafael.invenatario.service.ServicioExportacion.ExportadorService;
+import multiservicioRafael.invenatario.service.consultasApi.ServicioCorreo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -164,6 +165,57 @@ public class TrabajadorFachada {
         }
 
         return trabajadorDao.actualizarFotoPerfil(usuarioLogueado.trim(), fotoBase64);
+    }
+
+    public Map<String, Object> enviarCorreoCorporativo(String usuarioLogueado, Map<String, String> datos) {
+        Map<String, Object> resp = new java.util.LinkedHashMap<>();
+        String correo = datos != null && datos.get("correo") != null ? datos.get("correo").trim() : "";
+        String nombreTrabajador = datos != null && datos.get("nombreTrabajador") != null ? datos.get("nombreTrabajador").trim() : "";
+        String asunto = datos != null && datos.get("asunto") != null ? datos.get("asunto").trim() : "";
+        String mensaje = datos != null && datos.get("mensaje") != null ? datos.get("mensaje").trim() : "";
+
+        if (correo.isEmpty() || !correo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            resp.put("ok", false);
+            resp.put("mensaje", "El correo del trabajador no es válido.");
+            return resp;
+        }
+        if (asunto.isEmpty() || asunto.length() > 120) {
+            resp.put("ok", false);
+            resp.put("mensaje", "Ingresa un asunto válido (máximo 120 caracteres).");
+            return resp;
+        }
+        if (mensaje.isEmpty() || mensaje.length() > 2000) {
+            resp.put("ok", false);
+            resp.put("mensaje", "Ingresa un mensaje válido (máximo 2000 caracteres).");
+            return resp;
+        }
+
+        String nombreRemitente = "Administración";
+        if (usuarioLogueado != null && !usuarioLogueado.isBlank()) {
+            Map<String, Object> perfilAdmin = trabajadorDao.obtenerPerfilPorUsuario(usuarioLogueado.trim());
+            if (perfilAdmin != null) {
+                String nom = obtenerStringSeguro(perfilAdmin.get("nombre"), "");
+                String ape = obtenerStringSeguro(perfilAdmin.get("apellido_paterno"), "");
+                String rol = obtenerStringSeguro(perfilAdmin.get("rol"), "");
+                String completo = (nom + " " + ape).trim();
+                if (!completo.isEmpty()) {
+                    nombreRemitente = rol.isEmpty() ? completo : completo + " (" + rol + ")";
+                }
+            }
+        }
+
+        boolean enviado = ServicioCorreo.getInstancia().enviarCorreoCorporativoTrabajador(
+                correo, nombreTrabajador, asunto, mensaje, nombreRemitente
+        );
+
+        if (enviado) {
+            resp.put("ok", true);
+            resp.put("mensaje", "Correo corporativo enviado correctamente a " + correo);
+        } else {
+            resp.put("ok", false);
+            resp.put("mensaje", "No se pudo enviar el correo en este momento. Intenta nuevamente.");
+        }
+        return resp;
     }
 
     private String obtenerStringSeguro(Object valor, String valorDefecto) {
