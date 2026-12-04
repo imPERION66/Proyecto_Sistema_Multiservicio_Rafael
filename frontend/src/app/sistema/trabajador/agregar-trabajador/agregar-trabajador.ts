@@ -29,6 +29,8 @@ export class AgregarTrabajador implements OnInit {
   errorCelular = false;
   errorCorreo = false;
   permiteEdicionManual = false;
+  mostrarContrasena = false;
+  contrasenaEditadaManualmente = false;
 
   // Dirección estructurada
   readonly tiposVia = ['Calle', 'Avenida', 'Urbanización', 'Edificio', 'Jirón', 'Pasaje', 'Prolongación'];
@@ -59,15 +61,25 @@ export class AgregarTrabajador implements OnInit {
     this.cargarRoles();
   }
 
-  // ── DIRECCIÓN ────────────────────────────────────────────────────────────────
+  // ── DIRECCIÓN (OPCIONAL) ─────────────────────────────────────────────────────
+
+  get direccionOmitida(): boolean {
+    return !this.dir.nombre?.trim() && !this.dir.numero?.trim();
+  }
 
   get direccionCompleta(): string {
+    if (this.direccionOmitida) return '';
     const partes = [this.dir.tipo, this.dir.nombre, this.dir.numero].filter(p => p?.trim());
     return partes.join(' ').trim();
   }
 
   get direccionValida(): boolean {
+    if (this.direccionOmitida) return true;
     return !!(this.dir.tipo && this.dir.nombre.trim() && this.dir.numero.trim());
+  }
+
+  toggleMostrarContrasena() {
+    this.mostrarContrasena = !this.mostrarContrasena;
   }
 
   // ── CARGOS / ROLES / DOCUMENTOS ──────────────────────────────────────────────
@@ -77,8 +89,10 @@ export class AgregarTrabajador implements OnInit {
       next: (r) => {
         this.documentos = r || [];
         if (this.documentos.length > 0 && !this.nuevoTrabajador.id_documento) {
-          this.nuevoTrabajador.id_documento = this.documentos[0].id;
+          const docDni = this.documentos.find((d) => d.nombre?.toUpperCase() === 'DNI');
+          this.nuevoTrabajador.id_documento = docDni ? docDni.id : this.documentos[0].id;
         }
+        this.cdr.detectChanges();
       },
       error: () => Swal.fire('Error', 'No se pudieron cargar documentos', 'error'),
     });
@@ -115,6 +129,9 @@ export class AgregarTrabajador implements OnInit {
 
     if (this.cargoRequiereCredenciales()) {
       this.nuevoTrabajador.usuario = dni;
+      if (!this.contrasenaEditadaManualmente || !this.nuevoTrabajador.contrasena?.trim()) {
+        this.nuevoTrabajador.contrasena = dni;
+      }
     }
 
     this.consultandoDni = true;
@@ -187,8 +204,12 @@ export class AgregarTrabajador implements OnInit {
   // ── CELULAR / CORREO ─────────────────────────────────────────────────────────
 
   validarCelular() {
-    const celular = this.nuevoTrabajador.celular.replace(/\D/g, '');
+    const celular = (this.nuevoTrabajador.celular || '').replace(/\D/g, '');
     this.nuevoTrabajador.celular = celular;
+    if (!celular) {
+      this.errorCelular = false;
+      return;
+    }
     this.errorCelular = !/^[9]\d{8}$/.test(celular);
   }
 
@@ -316,10 +337,15 @@ export class AgregarTrabajador implements OnInit {
 
   onCargoChange() {
     if (this.cargoRequiereCredenciales()) {
-      this.nuevoTrabajador.usuario = this.nuevoTrabajador.numeroDocumento || '';
+      const dni = this.nuevoTrabajador.numeroDocumento || '';
+      this.nuevoTrabajador.usuario = dni;
+      if (!this.contrasenaEditadaManualmente || !this.nuevoTrabajador.contrasena?.trim()) {
+        this.nuevoTrabajador.contrasena = dni;
+      }
     } else {
       this.nuevoTrabajador.usuario = '';
       this.nuevoTrabajador.contrasena = '';
+      this.contrasenaEditadaManualmente = false;
     }
   }
 
@@ -342,9 +368,28 @@ export class AgregarTrabajador implements OnInit {
 
   // ── VALIDACIÓN GLOBAL ────────────────────────────────────────────────────────
 
+  puedeGuardar(): boolean {
+    const dniOk = this.dniValidado
+      || (this.permiteEdicionManual
+        && /^\d{8}$/.test(this.nuevoTrabajador.numeroDocumento || '')
+        && !!this.nuevoTrabajador.nombre?.trim()
+        && !!this.nuevoTrabajador.apellido_paterno?.trim());
+
+    const credencialesOk = !this.cargoRequiereCredenciales()
+      || (!!this.nuevoTrabajador.usuario?.trim() && !!this.nuevoTrabajador.contrasena?.trim());
+
+    return !!(
+      dniOk &&
+      this.correoValidado &&
+      !this.errorCelular &&
+      this.direccionValida &&
+      credencialesOk
+    );
+  }
+
   datosValidos(): boolean {
     const credencialesOk = !this.cargoRequiereCredenciales()
-      || (this.nuevoTrabajador.usuario?.trim() && this.nuevoTrabajador.contrasena?.trim());
+      || (!!this.nuevoTrabajador.usuario?.trim() && !!this.nuevoTrabajador.contrasena?.trim());
 
     if (this.permiteEdicionManual) {
       return !!(
@@ -352,8 +397,8 @@ export class AgregarTrabajador implements OnInit {
         this.nuevoTrabajador.nombre?.trim() &&
         this.nuevoTrabajador.apellido_paterno?.trim() &&
         this.nuevoTrabajador.apellido_materno?.trim() &&
-        this.nuevoTrabajador.celular?.trim() &&
         this.nuevoTrabajador.correo?.trim() &&
+        this.correoValidado &&
         this.direccionValida &&
         !this.errorCelular &&
         !this.errorCorreo &&
@@ -365,8 +410,7 @@ export class AgregarTrabajador implements OnInit {
       this.dniValidado &&
       this.correoValidado &&
       !this.errorCelular &&
-      this.nuevoTrabajador.nombre &&
-      this.nuevoTrabajador.celular &&
+      this.nuevoTrabajador.nombre?.trim() &&
       this.direccionValida &&
       credencialesOk
     );
@@ -375,13 +419,17 @@ export class AgregarTrabajador implements OnInit {
   // ── GUARDAR ──────────────────────────────────────────────────────────────────
 
   guardarTrabajador() {
-    this.dirTocado = true; // mostrar errores de dirección si intenta guardar sin completar
+    this.dirTocado = true; // mostrar errores si empezó una dirección a medias
 
     if (!this.datosValidos()) {
       if (!this.direccionValida) {
-        Swal.fire('Dirección incompleta', 'Complete el tipo de vía, nombre y número.', 'warning');
+        Swal.fire('Dirección incompleta', 'Si ingresas dirección, completa el nombre de vía y número/piso, o déjala vacía.', 'warning');
+      } else if (this.errorCelular) {
+        Swal.fire('Celular inválido', 'El celular debe iniciar con 9 y tener 9 dígitos, o quedar vacío.', 'warning');
+      } else if (this.cargoRequiereCredenciales() && (!this.nuevoTrabajador.usuario?.trim() || !this.nuevoTrabajador.contrasena?.trim())) {
+        Swal.fire('Credenciales requeridas', 'Completa el usuario y contraseña de acceso.', 'warning');
       } else {
-        Swal.fire('Formulario incompleto', 'Revise todos los campos', 'warning');
+        Swal.fire('Formulario incompleto', 'Valida el DNI y el correo electrónico antes de guardar.', 'warning');
       }
       return;
     }
@@ -391,7 +439,7 @@ export class AgregarTrabajador implements OnInit {
       nombre: this.nuevoTrabajador.nombre,
       apellido_paterno: this.nuevoTrabajador.apellido_paterno,
       apellido_materno: this.nuevoTrabajador.apellido_materno,
-      celular: this.nuevoTrabajador.celular,
+      celular: (this.nuevoTrabajador.celular || '').trim(),
       correo: this.nuevoTrabajador.correo,
       direccion: this.direccionCompleta,
       nombre_documento: this.obtenerNombreDocumento(),

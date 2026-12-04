@@ -66,12 +66,18 @@ export class EditarTrabajdor implements OnInit {
     }
   }
 
+  get direccionOmitida(): boolean {
+    return !this.dir.nombre?.trim() && !this.dir.numero?.trim();
+  }
+
   get direccionCompleta(): string {
+    if (this.direccionOmitida) return '';
     const partes = [this.dir.tipo, this.dir.nombre, this.dir.numero].filter(p => p?.trim());
     return partes.join(' ').trim();
   }
 
   get direccionValida(): boolean {
+    if (this.direccionOmitida) return true;
     return !!(this.dir.tipo && this.dir.nombre?.trim() && this.dir.numero?.trim());
   }
 

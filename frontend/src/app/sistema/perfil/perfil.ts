@@ -119,17 +119,24 @@ export class Perfil implements OnInit, OnDestroy {
     return n.charAt(0).toUpperCase();
   }
 
+  get direccionOmitida(): boolean {
+    return !this.dir.nombre?.trim() && !this.dir.numero?.trim();
+  }
+
   get direccionCompleta(): string {
+    if (this.direccionOmitida) return '';
     const partes = [this.dir.tipo, this.dir.nombre, this.dir.numero].filter((p) => p?.trim());
     return partes.join(' ').trim();
   }
 
   get direccionValida(): boolean {
+    if (this.direccionOmitida) return true;
     return !!(this.dir.tipo && this.dir.nombre?.trim() && this.dir.numero?.trim());
   }
 
   get celularValido(): boolean {
-    return /^\d{9}$/.test((this.celularEdit || '').trim());
+    const cel = (this.celularEdit || '').trim();
+    return cel === '' || /^\d{9}$/.test(cel);
   }
 
   get hayCambios(): boolean {

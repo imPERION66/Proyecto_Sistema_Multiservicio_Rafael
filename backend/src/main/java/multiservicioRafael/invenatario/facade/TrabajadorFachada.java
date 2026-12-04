@@ -118,17 +118,17 @@ public class TrabajadorFachada {
         String celular = obtenerStringSeguro(datos != null ? datos.get("celular") : null, "");
         String direccion = obtenerStringSeguro(datos != null ? datos.get("direccion") : null, "");
 
-        if (!celular.matches("^\\d{9}$")) {
+        if (!celular.isEmpty() && !celular.matches("^\\d{9}$")) {
             error.put("ok", false);
             error.put("codigo", "CELULAR_INVALIDO");
             error.put("mensaje", "El número de celular debe contener exactamente 9 dígitos numéricos.");
             return error;
         }
 
-        if (direccion.isEmpty() || direccion.length() > 200) {
+        if (direccion.length() > 200) {
             error.put("ok", false);
             error.put("codigo", "DIRECCION_INVALIDA");
-            error.put("mensaje", "La dirección es obligatoria y no puede superar los 200 caracteres.");
+            error.put("mensaje", "La dirección no puede superar los 200 caracteres.");
             return error;
         }
 
