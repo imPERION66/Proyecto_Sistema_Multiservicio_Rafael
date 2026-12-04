@@ -149,6 +149,7 @@ export class AgregarTrabajador implements OnInit {
             this.consultandoDni = false;
             if (data && data.success) {
               this.dniValidado = true;
+              this.permiteEdicionManual = false;
               this.nuevoTrabajador.nombre = data.nombres || '';
               this.nuevoTrabajador.apellido_paterno = data.apellidoPaterno || '';
               this.nuevoTrabajador.apellido_materno = data.apellidoMaterno || '';
@@ -214,8 +215,14 @@ export class AgregarTrabajador implements OnInit {
   }
 
   validarCorreo() {
-    if (this.correoValidado) return;
-    this.errorCorreo = !this.correoValido;
+    this.correoValidado = false;
+    this.errorCorreo = !!this.nuevoTrabajador.correo && !this.correoValido;
+  }
+
+  desbloquearCorreo() {
+    this.correoValidado = false;
+    this.errorCorreo = false;
+    this.cdr.detectChanges();
   }
 
   get correoValido(): boolean {
@@ -266,8 +273,11 @@ export class AgregarTrabajador implements OnInit {
   }
 
   validarCorreoBackend() {
-    if (this.permiteEdicionManual) { this.correoValidado = true; return; }
     if (!this.correoValido || this.correoValidado) { this.errorCorreo = true; return; }
+    if (!this.nuevoTrabajador.numeroDocumento || this.nuevoTrabajador.numeroDocumento.length !== 8) {
+      Swal.fire('DNI requerido', 'Primero ingresa un número de DNI válido de 8 dígitos para validar el correo.', 'warning');
+      return;
+    }
     this.validandoCorreo = true;
     this.http
       .post(`${this.URL_API}/correo/enviar`,
