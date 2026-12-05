@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": false
+  },
   "buildCommand": "ng build",
   "outputDirectory": "dist/Multiservicio_rafael/browser",
   "rewrites": [
