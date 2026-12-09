@@ -1,4 +1,4 @@
-# Sistema Multiservicio Rafael 🚗🛠️
+# Sistema Multiservicio Rafael
 
 > **Plataforma Integral de Gestión Empresarial para Taller Automotriz, Punto de Venta (POS), Control de Inventario, Órdenes de Mantenimiento y Auditoría de Operaciones.**
 
@@ -11,16 +11,16 @@
 
 ---
 
-## 🌐 Enlaces del Proyecto en Producción
+## Enlaces del Proyecto en Producción
 
-* 🚀 **Aplicación Web en Vivo (Frontend Vercel):** ([https://sistema-multiservicios-rafael.vercel.app](https://proyecto-sistema-multiservicio-rafa.vercel.app/))
-* 📦 **Repositorio Oficial Monorepo:** [github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael](https://github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael.git)
-* 🏛️ **Documento de Arquitectura de Software:** [Ver ARCHITECTURE.md](ARCHITECTURE.md)
-* 📖 **Manual Técnico y Catálogo de APIs:** [Ver DOCUMENTACION_TECNICA.md](DOCUMENTACION_TECNICA.md)
+* **Aplicación Web en Vivo (Frontend Vercel):** ([https://sistema-multiservicios-rafael.vercel.app](https://proyecto-sistema-multiservicio-rafa.vercel.app/))
+* **Repositorio Oficial Monorepo:** [github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael](https://github.com/impPERION66/Proyecto_Sistema_Multiservicio_Rafael.git)
+* **Documento de Arquitectura de Software:** [Ver ARCHITECTURE.md](ARCHITECTURE.md)
+* **Manual Técnico y Catálogo de APIs:** [Ver DOCUMENTACION_TECNICA.md](DOCUMENTACION_TECNICA.md)
 
 ---
 
-## 📌 Descripción General
+## Descripción General
 
 El **Sistema Multiservicio Rafael** es una solución informática de grado empresarial desarrollada para automatizar, controlar y optimizar los flujos operativos y comerciales de un taller automotriz y centro de multiservicios. 
 
@@ -35,7 +35,7 @@ El sistema centraliza en un único entorno:
 
 ---
 
-## 🏛️ Arquitectura del Sistema (Monorepo)
+## Arquitectura del Sistema (Monorepo)
 
 El proyecto está organizado bajo una estructura de **repositorio unificado (Monorepo)**, desacoplando limpiamente la capa cliente de la capa servidora:
 
@@ -49,16 +49,16 @@ Proyecto_Sistema_Multiservicio_Rafael/
 │   ├── src/app/               # Componentes Standalone, Guards, Interceptors, Vistas
 │   ├── angular.json           # Configuración del workspace Angular
 │   └── package.json           # Dependencias Node.js y scripts de ejecución
-├── 📄 .gitignore              # Reglas de exclusión Git globales
-├── 📄 vercel.json             # Enrutamiento y configuración de despliegue en Vercel
-├── 📄 ARCHITECTURE.md         # Especificación formal de arquitectura y patrones
-├── 📄 DOCUMENTACION_TECNICA.md# Manual técnico, contratos REST y base de datos
-└── 📄 README.md               # Portada oficial de documentación
+├── .gitignore                 # Reglas de exclusión Git globales
+├── vercel.json                # Enrutamiento y configuración de despliegue en Vercel
+├── ARCHITECTURE.md            # Especificación formal de arquitectura y patrones
+├── DOCUMENTACION_TECNICA.md   # Manual técnico, contratos REST y base de datos
+└── README.md                  # Portada oficial de documentación
 ```
 
 ---
 
-## 📋 Matriz de Cumplimiento Académico (Curso de Análisis y Diseño de Sistemas)
+## Matriz de Cumplimiento Académico (Curso de Análisis y Diseño de Sistemas)
 
 | Criterio / Requisito | Implementación en este Proyecto | Archivo / Evidencia |
 | :--- | :--- | :--- |
@@ -68,11 +68,11 @@ Proyecto_Sistema_Multiservicio_Rafael/
 | **Librerías Empresariales** | • **Apache POI (`5.4.1`)**: Generación dinámica de reportes en Excel (`.xlsx`).<br>• **OpenPDF (`2.0.3`)**: Emisión de boletas y facturas en formato PDF imprimible.<br>• **HikariCP (`5.1.0`)**: Pool de conexiones JDBC ultra-rápido y tolerante a fallos.<br>• **Resend Java (`3.1.0`)**: Notificaciones OTP de seguridad vía correo.<br>• **Chart.js (`4.5.1`) + CoreUI**: Visualización analítica del negocio. | 📂 `backend/pom.xml`<br>📂 `frontend/package.json` |
 | **Seguridad y Control de Acceso** | Guards de enrutamiento Angular (`auth.guard.ts`), Interceptor HTTP (`auth.interceptor.ts`), Filtro de contexto `UsuarioContextFilter` e inyección segura con `PreparedStatement` / `CallableStatement`. | 📂 `frontend/src/app/auth.*`<br>📂 `backend/src/.../UsuarioContextFilter.java` |
 | **Integraciones Externas** | Consumo REST de servicios de validación de identidad para DNI (RENIEC) y RUC (SUNAT). | 📂 `backend/src/.../service/consultasApi/` |
-| **Despliegue Multi-Cloud** | Despliegue productivo y continuo: Frontend en **Vercel**, Backend en **Render (Docker)** y Base de Datos en **Supabase (PostgreSQL)**. | 🌐 [Vercel App](https://sistema-multiservicios-rafael.vercel.app)<br>📂 `Dockerfile`<br>📂 `vercel.json` |
+| **Despliegue Multi-Cloud** | Despliegue productivo y continuo: Frontend en **Vercel**, Backend en **Render (Docker)** y Base de Datos en **Supabase (PostgreSQL)**. | [Vercel App](https://sistema-multiservicios-rafael.vercel.app)<br>📂 `Dockerfile`<br>📂 `vercel.json` |
 
 ---
 
-## 🛠️ Stack Tecnológico Detallado
+## Stack Tecnológico Detallado
 
 ### Capa Backend
 * **Lenguaje:** Java 17 LTS (OpenJDK)
@@ -92,7 +92,7 @@ Proyecto_Sistema_Multiservicio_Rafael/
 
 ---
 
-## 🚀 Guía de Instalación y Ejecución Local
+## Guía de Instalación y Ejecución Local
 
 ### 1. Prerrequisitos
 * **Java Development Kit (JDK):** Versión 17 o superior instalada.
@@ -157,7 +157,7 @@ cd Proyecto_Sistema_Multiservicio_Rafael
 
 ---
 
-## 👤 Autor y Desarrollador
+## Autor y Desarrollador
 
 * **Yhomar Cruz** - *Fullstack Developer & System Architecture* - [impPERION66](https://github.com/impPERION66)
 
