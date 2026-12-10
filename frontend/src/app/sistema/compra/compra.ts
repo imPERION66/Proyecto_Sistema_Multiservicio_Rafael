@@ -200,8 +200,15 @@ export class Compra implements OnInit {
     return fecha.slice(0, 10);
   }
 
+  private formatearFechaLocal(d: Date): string {
+    const anio = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
   get hoy(): string {
-    return new Date().toISOString().split('T')[0];
+    return this.formatearFechaLocal(new Date());
   }
 
   setRango(tipo: RangoFecha) {
@@ -225,8 +232,8 @@ export class Compra implements OnInit {
       fin = new Date(hoy);
     }
 
-    this.fechaInicio = inicio.toISOString().split('T')[0];
-    this.fechaFin = fin.toISOString().split('T')[0];
+    this.fechaInicio = this.formatearFechaLocal(inicio);
+    this.fechaFin = this.formatearFechaLocal(fin);
     this.rangoActivo = tipo;
     this.paginaActual = 1;
   }

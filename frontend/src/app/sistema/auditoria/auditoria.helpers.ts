@@ -72,6 +72,7 @@ export const RUTA_MODULO: Record<string, string> = {
   cliente: '/sistema/cliente',
   producto: '/sistema/producto',
   repuesto: '/sistema/producto',
+  compra: '/sistema/compra',
   proveedor: '/sistema/proveedor',
   trabajador: '/sistema/trabajador',
   categorias: '/sistema/configuracion/categorias',
